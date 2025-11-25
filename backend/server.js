@@ -272,45 +272,6 @@ app.post('/api/messages/export', requireAuth, async (req, res) => {
     }
 });
 
-// Delete message endpoint (protected)
-app.delete('/api/messages/:id', requireAuth, async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        // Check MongoDB connection
-        if (!collection) {
-            return res.status(500).json({ error: 'Database connection unavailable' });
-        }
-
-        // Import ObjectId
-        const { ObjectId } = require('mongodb');
-
-        // Delete the message
-        const result = await collection.deleteOne({ _id: new ObjectId(id) });
-
-        if (result.deletedCount === 0) {
-            return res.status(404).json({ error: 'Message not found' });
-        }
-
-        console.log(`🗑️  Deleted message: ${id}`);
-
-        // Auto-export after deletion
-        await exportMessagesToFile();
-
-        res.json({
-            success: true,
-            message: 'Message deleted successfully',
-            id: id
-        });
-
-    } catch (error) {
-        console.error('❌ Error deleting message:', error);
-        res.status(500).json({ 
-            error: 'An error occurred while deleting the message' 
-        });
-    }
-});
-
 // Start server
 app.listen(PORT, () => {
     console.log(`\n🚀 Server running on http://localhost:${PORT}`);
